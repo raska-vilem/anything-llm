@@ -30,6 +30,16 @@ function skillIsAutoApproved({ skillName }) {
   return true;
 }
 
+/**
+ * Number of past chats (prompt + reply) loaded into an agent session on start.
+ * Reads from `AGENT_CHAT_HISTORY_LIMIT` env var; defaults to 20.
+ * @returns {number}
+ */
+function agentChatHistoryLimit() {
+  const envVal = parseInt(process.env.AGENT_CHAT_HISTORY_LIMIT, 10);
+  return !isNaN(envVal) && envVal > 0 ? envVal : 20;
+}
+
 const EDITABLE_EMAIL_FIELDS = ["to", "cc", "bcc", "subject", "body"];
 
 /**
@@ -55,5 +65,6 @@ function applyEmailEdits(fields, edits = null) {
 
 module.exports = {
   skillIsAutoApproved,
+  agentChatHistoryLimit,
   applyEmailEdits,
 };

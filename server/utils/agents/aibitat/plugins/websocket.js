@@ -51,7 +51,17 @@ function toolApprovalTimeoutMs() {
   return Number.isFinite(envVal) && envVal > 0 ? envVal : 120_000;
 }
 
-const SOCKET_TIMEOUT_MS = 300 * 1_000; // 5 mins
+/**
+ * Returns how long an agent session waits for the user's next message before closing.
+ * Reads from `AGENT_SOCKET_TIMEOUT_MS` env var; defaults to 300 000 ms (5 min).
+ * @returns {number}
+ */
+function socketTimeoutMs() {
+  const envVal = Number(process.env.AGENT_SOCKET_TIMEOUT_MS);
+  return Number.isFinite(envVal) && envVal > 0 ? envVal : 300_000;
+}
+
+const SOCKET_TIMEOUT_MS = socketTimeoutMs();
 const TOOL_APPROVAL_TIMEOUT_MS = toolApprovalTimeoutMs();
 const CLARIFICATION_DEFAULT_TIMEOUT_MS = 120 * 1_000; // 2 mins for clarifying questions
 // Once the user starts interacting with the clarification card they are present and

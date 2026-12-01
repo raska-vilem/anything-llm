@@ -15,6 +15,7 @@ jest.mock("../../../../../models/agentSkillWhitelist", () => ({
 const { EventEmitter } = require("events");
 // The approval timeout is read from the env at module load; pin it to the default.
 delete process.env.TOOL_CALL_APPROVAL_TIMEOUT_MS;
+delete process.env.AGENT_SOCKET_TIMEOUT_MS;
 const {
   websocket,
 } = require("../../../../../utils/agents/aibitat/plugins/websocket.js");
@@ -125,6 +126,29 @@ describe("websocket plugin handleFeedback", () => {
     );
 
     await expect(pending).resolves.toEqual({ feedback: "look", attachments });
+  });
+
+  it("waits for the AGENT_SOCKET_TIMEOUT_MS idle time when configured", async () => {
+    const configuredMs = SOCKET_TIMEOUT_MS * 12;
+    process.env.AGENT_SOCKET_TIMEOUT_MS = String(configuredMs);
+    let plugin;
+    jest.isolateModules(() => {
+      plugin =
+        require("../../../../../utils/agents/aibitat/plugins/websocket.js").websocket;
+    });
+    delete process.env.AGENT_SOCKET_TIMEOUT_MS;
+
+    const { socket } = setupPlugin({ plugin });
+    const { pending, settled } = awaitFeedback(socket);
+    jest.advanceTimersByTime(configuredMs - 1);
+    await flushPromises();
+    expect(settled).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(1);
+    await expect(pending).resolves.toMatchObject({
+      feedback: "exit",
+      timedOut: true,
+    });
   });
 
   it("resolves with exit when no feedback arrives before the timeout", async () => {

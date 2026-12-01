@@ -1,5 +1,26 @@
 /* eslint-env jest */
-const { applyEmailEdits } = require("../../../utils/helpers/agents");
+const {
+  applyEmailEdits,
+  agentChatHistoryLimit,
+} = require("../../../utils/helpers/agents");
+
+describe("agentChatHistoryLimit", () => {
+  afterEach(() => delete process.env.AGENT_CHAT_HISTORY_LIMIT);
+
+  it("defaults to 20", () => {
+    expect(agentChatHistoryLimit()).toBe(20);
+  });
+
+  it("reads a positive value from the env", () => {
+    process.env.AGENT_CHAT_HISTORY_LIMIT = "200";
+    expect(agentChatHistoryLimit()).toBe(200);
+  });
+
+  it.each(["0", "-5", "abc", ""])("falls back to 20 for %j", (value) => {
+    process.env.AGENT_CHAT_HISTORY_LIMIT = value;
+    expect(agentChatHistoryLimit()).toBe(20);
+  });
+});
 
 describe("applyEmailEdits", () => {
   const fields = {

@@ -1705,6 +1705,10 @@ function dumpENV() {
     // Allow setting a custom timeout for tool call approval prompts
     "TOOL_CALL_APPROVAL_TIMEOUT_MS",
 
+    // Agent session idle timeout and chat history loaded on session start
+    "AGENT_SOCKET_TIMEOUT_MS",
+    "AGENT_CHAT_HISTORY_LIMIT",
+
     // AWS Bedrock endpoint host overrides for air-gapped or specialized partitions
     "AWS_BEDROCK_LLM_MANTLE_ENDPOINT",
     "AWS_BEDROCK_LLM_RUNTIME_ENDPOINT",

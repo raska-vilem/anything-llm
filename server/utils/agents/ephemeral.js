@@ -10,6 +10,7 @@ const { WorkspaceChats } = require("../../models/workspaceChats");
 const { WorkspaceParsedFiles } = require("../../models/workspaceParsedFiles");
 const { DocumentManager } = require("../DocumentManager");
 const { safeJsonParse } = require("../http");
+const { agentChatHistoryLimit } = require("../helpers/agents");
 const {
   USER_AGENT,
   WORKSPACE_AGENT,
@@ -555,7 +556,7 @@ class EphemeralAgentHandler extends AgentHandler {
       provider: this.provider ?? "openai",
       model: this.model ?? "gpt-5.6-luna",
       temperature: this.#workspace?.openAiTemp,
-      chats: await this.#chatHistory(20),
+      chats: await this.#chatHistory(agentChatHistoryLimit()),
       handlerProps: {
         invocation: {
           workspace: this.#workspace,
