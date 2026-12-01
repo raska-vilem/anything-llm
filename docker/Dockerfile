@@ -1,5 +1,6 @@
 # Setup base image
 FROM ubuntu:noble-20251013 AS base
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
 
 # Build arguments
 ARG ARG_UID=1000
@@ -155,14 +156,14 @@ WORKDIR /app
 FROM build AS backend-build
 COPY --chown=anythingllm:anythingllm ./server /app/server/
 WORKDIR /app/server
-RUN yarn install --production --network-timeout 100000 && yarn cache clean
+RUN for i in 1 2 3; do yarn install --production --network-timeout 100000 && break; [ "$i" -lt 3 ] || exit 1; sleep 10; done && yarn cache clean
 WORKDIR /app
 
 # Install collector dependencies
 COPY --chown=anythingllm:anythingllm ./collector/ ./collector/
 WORKDIR /app/collector
 ENV PUPPETEER_DOWNLOAD_BASE_URL=https://storage.googleapis.com/chrome-for-testing-public
-RUN yarn install --production --network-timeout 100000 && yarn cache clean
+RUN for i in 1 2 3; do yarn install --production --network-timeout 100000 && break; [ "$i" -lt 3 ] || exit 1; sleep 10; done && yarn cache clean
 
 WORKDIR /app
 USER anythingllm
